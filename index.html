@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เช็กลิสต์ดูแลบ้าน + สะสมแต้มแลกขนม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F1E8; --paper-2:#EFEADD; --card:#FFFFFF;
+    --ink:#233529; --ink-soft:#41564A; --line:#DCE4D6;
+    --green:#4F8A5B; --green-dark:#3B6B47; --green-fill:#E9F1E7;
+    --rose-fill:#F7E7E9; --rose-ink:#7E3E47;
+    --gold:#C9962E; --gold-fill:#FBF0D6;
+    --shadow:0 1px 2px rgba(35,53,41,.05), 0 8px 24px rgba(35,53,41,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:"IBM Plex Sans Thai",system-ui,sans-serif;background:var(--paper);color:var(--ink);
+    line-height:1.55;padding-bottom:64px;min-height:100vh;
+    background-image:radial-gradient(circle at 12% -10%,#ECF2E7 0%,transparent 45%),
+                     radial-gradient(circle at 100% 0%,#F3ECDD 0%,transparent 40%)}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 16px 0}
+
+  /* Home */
+  .home{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 18px}
+  .home-card{max-width:420px;width:100%;text-align:center;animation:rise .4s ease both}
+  .home-mark{width:88px;height:88px;margin:0 auto 18px;border-radius:26px;background:var(--card);
+    border:1px solid var(--line);box-shadow:var(--shadow);display:grid;place-items:center;font-size:42px}
+  .home-eyebrow{font-family:"Mitr";font-weight:500;font-size:11px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--green);margin-bottom:6px}
+  .home-card h1{font-family:"Mitr";font-weight:600;font-size:26px;line-height:1.25;color:var(--ink)}
+  .home-q{font-family:"Mitr";font-weight:500;font-size:16px;color:var(--ink-soft);margin:26px 0 14px}
+  .choices{display:grid;gap:12px}
+  .choice{display:flex;align-items:center;gap:14px;text-align:left;width:100%;cursor:pointer;
+    background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;
+    font-family:inherit;box-shadow:var(--shadow);transition:all .18s ease}
+  .choice:hover{border-color:var(--green);transform:translateY(-2px)}
+  .choice:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .choice .ico{flex:0 0 auto;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+    font-size:26px;background:var(--green-fill)}
+  .choice.cat .ico{background:var(--rose-fill)}
+  .choice .lbl{flex:1;min-width:0}
+  .choice .lbl b{font-family:"Mitr";font-weight:600;font-size:17px;color:var(--ink);display:block}
+  .choice .lbl span{font-size:12.5px;color:var(--ink-soft)}
+  .choice .arw{flex:0 0 auto;color:var(--green);font-size:20px}
+  .home-foot{font-size:12px;color:#9DA99F;margin-top:20px;line-height:1.5}
+
+  /* Room setup step */
+  .setup-block{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow);padding:14px 14px 12px;margin-top:14px;text-align:left}
+  .setup-block h3{font-family:"Mitr";font-weight:500;font-size:15px;color:var(--ink);
+    display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .room-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .room-row input{flex:1;min-width:0;font-family:"IBM Plex Sans Thai";font-size:14.5px;color:var(--ink);
+    background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;transition:border .15s}
+  .room-row input:focus{border-color:var(--green)}
+  .room-del{flex:0 0 auto;width:36px;height:36px;border:none;border-radius:10px;background:var(--rose-fill);
+    color:var(--rose-ink);font-size:16px;cursor:pointer;transition:all .15s}
+  .room-del:hover{background:#F0D3D7}
+  .room-add{width:100%;border:1.5px dashed #BFCDBA;background:none;border-radius:12px;padding:9px;
+    font-family:"Mitr";font-weight:500;font-size:13.5px;color:var(--green-dark);cursor:pointer;transition:all .15s}
+  .room-add:hover{background:var(--green-fill);border-style:solid}
+  .start-btn{width:100%;margin-top:18px;border:none;border-radius:16px;padding:15px;cursor:pointer;
+    font-family:"Mitr";font-weight:600;font-size:16px;color:#fff;background:var(--green);
+    box-shadow:var(--shadow);transition:all .18s}
+  .start-btn:hover{background:var(--green-dark);transform:translateY(-1px)}
+  .back-link{background:none;border:none;font-family:"Mitr";font-size:13px;color:var(--ink-soft);
+    cursor:pointer;margin-top:14px;text-decoration:underline;text-underline-offset:3px}
+
+  /* Top bar */
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  .chip{font-family:"Mitr";font-weight:500;font-size:12.5px;border-radius:20px;padding:7px 14px;
+    cursor:pointer;box-shadow:var(--shadow);transition:all .18s;display:flex;align-items:center;gap:6px;border:1px solid var(--line)}
+  .points-pill{background:var(--gold-fill);border-color:#EBD9A6;color:var(--gold)}
+  .points-pill b{font-family:"Mitr";font-weight:600}
+  .mode-chip{background:var(--card);color:var(--ink-soft)}
+  .mode-chip:hover{color:var(--green-dark);border-color:var(--green)}
+
+  header{display:flex;align-items:center;gap:16px;padding:18px;background:var(--card);
+    border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+  .ring{position:relative;flex:0 0 auto;width:76px;height:76px}
+  .ring svg{transform:rotate(-90deg);display:block}
+  .ring .track{stroke:var(--paper-2)}
+  .ring .fill{stroke:var(--green);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.22,1,.36,1)}
+  .ring .paw{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;transition:transform .4s ease}
+  .ring.done .paw{transform:scale(1.15)}
+  .ring .pct{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-family:"Mitr";font-size:12px;color:var(--green-dark);font-weight:500}
+  .head-text{min-width:0}
+  .eyebrow{font-family:"Mitr";font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:2px}
+  h1{font-family:"Mitr";font-weight:600;font-size:20px;line-height:1.2;color:var(--ink)}
+  .date{font-size:13px;color:var(--ink-soft);margin-top:3px}
+
+  .tabs{display:flex;gap:6px;margin:16px -16px 4px;padding:5px 16px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:none;background:var(--paper-2);cursor:pointer;font-family:"Mitr";font-weight:500;
+    font-size:14px;color:var(--ink-soft);padding:9px 14px;border-radius:14px;transition:all .2s ease;
+    display:flex;align-items:center;gap:7px;white-space:nowrap}
+  .tab .n{font-family:"IBM Plex Sans Thai";font-size:11px;font-weight:600;background:rgba(35,53,41,.08);
+    color:var(--ink-soft);padding:1px 7px;border-radius:20px;line-height:1.7}
+  .tab[aria-selected="true"]{background:var(--green-dark);color:#fff;box-shadow:var(--shadow)}
+  .tab[aria-selected="true"] .n{background:rgba(255,255,255,.22);color:#fff}
+  .tab.shoptab[aria-selected="true"]{background:var(--gold)}
+
+  .view{display:none;animation:rise .35s ease both}
+  .view.active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .section{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);margin-top:14px;overflow:hidden}
+  .sec-head{display:flex;align-items:center;gap:12px;padding:16px 18px 12px}
+  .sec-emoji{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--green-fill)}
+  .sec-title{flex:1;min-width:0}
+  .sec-title h2{font-family:"Mitr";font-weight:500;font-size:16px;color:var(--ink)}
+  .sec-title .sub{font-size:12px;color:var(--ink-soft)}
+  .sec-count{font-family:"Mitr";font-size:13px;color:var(--green-dark);font-weight:500;white-space:nowrap}
+  .bar{height:5px;background:var(--paper-2);margin:0 18px;border-radius:4px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:var(--green);border-radius:4px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+
+  ul{list-style:none;padding:8px 10px 12px}
+  .item{display:flex;align-items:flex-start;gap:11px;width:100%;background:none;border:none;text-align:right;
+    cursor:pointer;padding:11px 8px;border-radius:12px;font-family:inherit;font-size:15px;color:var(--ink);line-height:1.5;transition:background .15s}
+  .item:hover{background:var(--paper)}
+  .item:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+  .box{flex:0 0 auto;width:23px;height:23px;margin-top:1px;border-radius:8px;border:2px solid #C4D2BE;background:var(--card);position:relative;transition:all .2s ease}
+  .box svg{position:absolute;inset:0;margin:auto;width:14px;height:14px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .25s ease}
+  .txt{flex:1;text-align:left;transition:color .2s}
+  .tag{display:inline-block;font-size:11px;font-weight:600;font-family:"IBM Plex Sans Thai";background:var(--rose-fill);color:var(--rose-ink);padding:1px 8px;border-radius:20px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+  .pts{flex:0 0 auto;margin-top:1px;font-family:"Mitr";font-weight:500;font-size:12px;color:var(--gold);
+    background:var(--gold-fill);border-radius:20px;padding:1px 9px;white-space:nowrap;transition:all .2s}
+  .item.checked .box{background:var(--green);border-color:var(--green)}
+  .item.checked .box svg{stroke-dashoffset:0}
+  .item.checked .txt{color:#9DA99F;text-decoration:line-through;text-decoration-color:#C4D2BE}
+  .item.checked .pts{background:var(--green-fill);color:var(--green-dark)}
+
+  /* Shop */
+  .balance-card{margin-top:14px;background:linear-gradient(135deg,#5E9B6C,#3B6B47);color:#fff;border-radius:22px;
+    padding:24px 20px;text-align:center;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .balance-card .lab{font-family:"Mitr";font-weight:500;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+  .balance-card .big{font-family:"Mitr";font-weight:600;font-size:44px;line-height:1.05;margin-top:2px}
+  .balance-card .big small{font-size:18px;font-weight:500;opacity:.9;margin-left:4px}
+  .balance-card .sub{font-size:12.5px;opacity:.9;margin-top:6px}
+  .shop-title{font-family:"Mitr";font-weight:500;font-size:15px;color:var(--ink);margin:20px 4px 2px}
+  .shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+  .snack{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 12px;text-align:center;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:6px}
+  .snack .se{font-size:34px;line-height:1}
+  .snack .sn{font-family:"IBM Plex Sans Thai";font-weight:500;font-size:13.5px;color:var(--ink);min-height:38px;display:flex;align-items:center}
+  .snack .sp{font-family:"Mitr";font-weight:600;font-size:14px;color:var(--gold)}
+  .redeem{margin-top:2px;width:100%;border:none;border-radius:12px;padding:9px;cursor:pointer;font-family:"Mitr";font-weight:500;font-size:13px;color:#fff;background:var(--green);transition:all .15s}
+  .redeem:hover{background:var(--green-dark)}
+  .redeem:disabled{background:var(--paper-2);color:#A9B6AC;cursor:not-allowed}
+  .history{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin-top:16px;padding:6px 6px}
+  .hrow{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:14px;border-radius:12px}
+  .hrow+.hrow{border-top:1px solid var(--line)}
+  .hrow .he{font-size:20px}
+  .hrow .hn{flex:1}
+  .hrow .hd{font-size:11.5px;color:#9DA99F}
+  .hrow .hp{font-family:"Mitr";font-weight:500;color:var(--rose-ink)}
+  .empty{text-align:center;color:#9DA99F;font-size:13px;padding:18px}
+
+  .foot{display:flex;justify-content:center;margin:20px 0 8px}
+  .reset{font-family:"Mitr";font-weight:500;font-size:13px;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:9px 20px;cursor:pointer;transition:all .18s}
+  .reset:hover{color:var(--green-dark);border-color:var(--green)}
+  .note{text-align:center;font-size:11.5px;color:#9DA99F;margin:2px 0 26px;line-height:1.5}
+  .celebrate{display:none;text-align:center;font-family:"Mitr";color:var(--green-dark);font-size:14px;padding:10px;margin-top:2px}
+  .celebrate.show{display:block;animation:pop .5s ease}
+  @keyframes pop{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+    background:var(--ink);color:#fff;font-family:"Mitr";font-weight:500;font-size:14px;padding:12px 20px;border-radius:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);transition:all .3s ease;z-index:50;max-width:88%;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="home" id="home">
+  <div class="home-card">
+    <div class="home-mark">🏡</div>
+    <div class="home-eyebrow">เช็กลิสต์ดูแลบ้าน · ปรับแต่งได้</div>
+    <h1>ทำงานบ้าน<br>สะสมแต้มแลกขนม</h1>
+
+    <!-- STEP 1: cat -->
+    <div id="step1">
+      <div class="home-q">บ้านของคุณมีแมวไหม?</div>
+      <div class="choices">
+        <button class="choice cat" id="choice-cat">
+          <span class="ico">🐾</span>
+          <span class="lbl"><b>มีแมว</b><span>แสดงงานดูแลแมวครบทุกรายการ</span></span>
+          <span class="arw">→</span>
+        </button>
+        <button class="choice" id="choice-nocat">
+          <span class="ico">🏠</span>
+          <span class="lbl"><b>ไม่มีแมว</b><span>ซ่อนงานที่เกี่ยวกับแมวทั้งหมด</span></span>
+          <span class="arw">→</span>
+        </button>
+      </div>
+      <p class="home-foot">งานเล็ก +2 · งานกลาง +5 · งานใหญ่ +10 แต้ม<br>เปลี่ยนการตั้งค่าได้ทีหลัง · ระบบบันทึกให้อัตโนมัติ</p>
+    </div>
+
+    <!-- STEP 2: rooms -->
+    <div id="step2" style="display:none">
+      <div class="home-q">ตั้งชื่อห้องในบ้านของคุณ</div>
+      <div class="setup-block">
+        <h3>🛏 ห้องนอน</h3>
+        <div id="bedList"></div>
+        <button class="room-add" id="addBed">＋ เพิ่มห้องนอน</button>
+      </div>
+      <div class="setup-block">
+        <h3>🚿 ห้องน้ำ</h3>
+        <div id="bathList"></div>
+        <button class="room-add" id="addBath">＋ เพิ่มห้องน้ำ</button>
+      </div>
+      <button class="start-btn" id="startBtn">เริ่มใช้งาน →</button>
+      <div><button class="back-link" id="backTo1">← กลับไปเลือกเรื่องแมว</button></div>
+      <p class="home-foot">ตั้งชื่อได้ตามใจ เช่น ห้องนอนวิไล, ห้องน้องเก่ง<br>แต่ละห้องจะมีเช็กลิสต์ของตัวเองในแท็บ "ตามโซน"</p>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="wrap" id="app" style="display:none">
+  <div class="topbar">
+    <button class="chip points-pill" id="pointsPill">⭐ <b id="pillPts">0</b> แต้ม</button>
+    <button class="chip mode-chip" id="modeChip"></button>
+  </div>
+  <header id="appHeader">
+    <div class="ring" id="ring">
+      <svg width="76" height="76" viewBox="0 0 76 76">
+        <circle class="track" cx="38" cy="38" r="32" fill="none" stroke-width="7"></circle>
+        <circle class="fill" id="ringFill" cx="38" cy="38" r="32" fill="none" stroke-width="7" stroke-dasharray="201" stroke-dashoffset="201"></circle>
+      </svg>
+      <div class="paw">🐾</div>
+      <div class="pct" id="ringPct">0%</div>
+    </div>
+    <div class="head-text">
+      <div class="eyebrow" id="appEyebrow">บ้านของฉัน</div>
+      <h1 id="headTitle">งานวันนี้</h1>
+      <div class="date" id="headDate"></div>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="views"></div>
+
+  <div class="celebrate" id="celebrate">🐾 เก็บงานครบแล้ว — เยี่ยมมาก!</div>
+  <div class="foot" id="foot"><button class="reset" id="resetBtn">ล้างเครื่องหมายทั้งหมด</button></div>
+  <p class="note" id="note"></p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- Points ---------------- */
+const POINTS={1:2,2:5,3:10};            // small / medium / large
+const SHOP=[
+  {e:"🍬",n:"ลูกอม / หมากฝรั่ง",p:15},
+  {e:"🍫",n:"ช็อกโกแลตแท่งเล็ก",p:25},
+  {e:"🍪",n:"คุกกี้ / ขนมปังกรอบ",p:40},
+  {e:"🍿",n:"ขนมถุงใหญ่",p:60},
+  {e:"🧋",n:"ชานมไข่มุก / กาแฟพิเศษ",p:90},
+  {e:"🍩",n:"โดนัท / เค้ก 1 ชิ้น",p:120},
+  {e:"🍦",n:"ไอศกรีมสกู๊ปพรีเมียม",p:160},
+  {e:"🍰",n:"บุฟเฟ่ต์ของหวาน / มื้อพิเศษ",p:300},
+  {e:"🍲",n:"บุฟเฟ่ต์สุกี้ ชาบู",p:500},
+  {e:"🎬",n:"ดูหนัง + น้ำอัดลม ป๊อปคอร์นไม่อั้น",p:2000}
+];
+
+/* ---------------- Data (s: 1 เล็ก, 2 กลาง, 3 ใหญ่) ---------------- */
+const VIEWS=[
+ {id:"daily",tab:"รายวัน",emoji:"☀️",title:"งานวันนี้",reset:"daily",
+  note:"งานรายวันจะรีเซ็ตให้อัตโนมัติทุกเช้า · แต้มที่ได้ยังสะสมไว้",
+  sections:[
+   {id:"morning",emoji:"☀️",title:"ช่วงเช้า",sub:"เริ่มต้นวันให้บ้านสดชื่น",dsize:1,items:[
+     {t:"ตักกระบะทรายรอบแรก 3 จุด",cat:1},{t:"กวาดเศษทรายแมวที่กระเด็น",cat:1},
+     {t:"ล้างชามอาหารเก่า เติมอาหารเม็ด",cat:1},{t:"เปลี่ยนน้ำดื่มในน้ำพุแมว",cat:1},
+     {t:"เปิดผ้าม่านรับแสงแดดยามเช้า"},{t:"เปิดหน้าต่างชั้นล่างระบายกลิ่นอับ"},
+     {t:"จัดที่นอน สะบัดผ้าห่มให้ตึง"},{t:"เก็บจานชามที่แห้งแล้วเข้าตู้"},
+     {t:"เช็ดเคาน์เตอร์กาแฟ / อาหารเช้า"},{t:"รวบรวมขยะเปียก มัดปากถุงให้แน่น"},
+     {t:"กวาดขนแมวและฝุ่นบริเวณโถงบันได"},{t:"เช็ดรอยน้ำลายแมวรอบชามน้ำ",cat:1},
+     {t:"เช็ดคราบกาแฟบนโต๊ะทำงาน"},{t:"กวาดหน้าประตูทางเข้าบ้าน"}]},
+   {id:"evening",emoji:"🌆",title:"ช่วงเย็น",sub:"ปิดบ้านให้เรียบร้อยก่อนพัก",dsize:1,items:[
+     {t:"ตักกระบะทรายรอบสอง 3 จุด",cat:1},{t:"ฉีดสเปรย์สลายกลิ่นรอบทรายแมว",cat:1},
+     {t:"ล้างชามอาหารเปียก มัดถุงทิ้งขยะ",cat:1},{t:"เช็ดเก็บเศษอาหารแมว / นม",cat:1},
+     {t:"ล้างจานชามมื้อเย็นทั้งหมด ห้ามแช่",s:2},{t:"เช็ดอ่างล้างจานให้แห้ง กันแมวเลีย"},
+     {t:"เช็ดโต๊ะอาหารด้วยน้ำยาฆ่าเชื้อ"},{t:"กวาดพื้นและถูแห้งชั้นล่างทั้งหมด",s:2},
+     {t:"เก็บของเล่นแมวที่วางเกะกะทางเดิน"},{t:"เช็ดรอยเท้าแมวบนพื้นเบื้องต้น"},
+     {t:"เอาขยะและมูลแมวไปทิ้งถังใหญ่นอกบ้าน"},{t:"ปิดหน้าต่าง ล็อกประตูบ้านทุกบาน"},
+     {t:"ตรวจเช็กปลั๊กไฟเครื่องใช้ที่ไม่ได้ใช้"},{t:"เช็กประตูห้องนอน ปิดให้สนิทกันแมวเข้า",cat:1}]}
+  ]},
+
+ {id:"weekly",tab:"รายสัปดาห์",emoji:"🗓",title:"งานสัปดาห์นี้",reset:"weekly",
+  note:"งานรายสัปดาห์จะรีเซ็ตให้อัตโนมัติทุกวันจันทร์ · แต้มยังสะสมไว้",
+  sections:[
+   {id:"fabric",emoji:"🧺",title:"จัดการขนและผ้า",sub:"ซัก ปัดขน สะบัดให้สะอาด",dsize:2,items:[
+     {t:"รูดขนบนคอนโดแมวทุกชั้น",cat:1,s:1},{t:"รูดขนออกจากโซฟาผ้าและหมอนอิง",cat:1,s:1},
+     {t:"ซักเปลแมวและเบาะนอนแมว",cat:1},{t:"ซักผ้าปูที่นอน ปลอกหมอนห้องนอน"},
+     {t:"ซักผ้าห่มหนาและผ้าคลุมเตียง"},{t:"ซักพรมเช็ดเท้าหน้าห้องน้ำทุกจุด"},
+     {t:"ซักพรมดักทรายแมวหน้ากระบะ",cat:1},{t:"ซักผ้าขนหนูและเนื้อผ้าที่ใช้แล้ว"},
+     {t:"สะบัดและตากหมอนอิงโซฟารับแดด",s:1},{t:"เช็ดพื้นผิวผ้าด้วยน้ำยาสลายกลิ่นสัตว์",s:1},
+     {t:"ปัดขนแมวออกจากผ้าม่านชั้นล่าง",cat:1,s:1},{t:"ทำความสะอาดมุ้งลวดดักขนแมว"},
+     {t:"เช็ดเบาะเก้าอี้ทำงานที่เป็นผ้า",s:1},{t:"ซักผ้าถูพื้นและผ้าเช็ดโต๊ะทั้งหมด"}]},
+   {id:"deep",emoji:"🫧",title:"ล้างทำความสะอาดลึก",sub:"ขัด ถู ปัดฝุ่น ทั้งบ้าน",dsize:2,items:[
+     {t:"ดูดฝุ่นละเอียดชั้นล่าง เก็บซอกมุม",s:3},{t:"ดูดฝุ่นละเอียดชั้นบน ถึงโถงบันได",s:3},
+     {t:"ถูพื้นด้วยน้ำยา Pet-friendly ชั้นล่าง",s:3},{t:"ถูพื้นด้วยน้ำยา Pet-friendly ชั้นบน",s:3},
+     {t:"เช็ดกระจกเงาห้องน้ำทุกห้อง"},{t:"เช็ดฝุ่นหลังตู้เย็นและไมโครเวฟ",s:1},
+     {t:"เช็ดกระจกประตูบ้าน ลบรอยเท้าแมว",cat:1,s:1},{t:"ปัดฝุ่นชั้นวางทีวีและกล่องของเล่น",s:1},
+     {t:"เช็ดคราบไคลจับที่ราวบันได",s:1},{t:"ทำความสะอาดถังขยะในบ้านทุกใบ"}]}
+  ]},
+
+ {id:"monthly",tab:"รายเดือน",emoji:"🌙",title:"งานเดือนนี้",reset:"monthly",
+  note:"งานรายเดือนจะรีเซ็ตให้อัตโนมัติทุกต้นเดือน · แต้มยังสะสมไว้",
+  sections:[
+   {id:"bigclean",emoji:"✨",title:"บิ๊กคลีนนิ่งรายเดือน",sub:"ลงลึกงานใหญ่ประจำเดือน",dsize:3,items:[
+     {t:"เททรายแมวทิ้งทั้งหมด ล้างขัดกระบะด้วยน้ำยาฆ่าเชื้อ แช่ 30 นาที ตากแดด แล้วเติมทรายใหม่ยกชุด",cat:1},
+     {t:"ถอดชิ้นส่วนน้ำพุแมว ล้างเมือก ขัดตะไคร่ แกะปั๊มเอาเศษขนออก เปลี่ยนไส้กรองคาร์บอน",cat:1},
+     {t:"เช็ดโครงคอนโดแมวไม้ ขัดคราบตามเชือกป่านที่ใช้ฝนเล็บ ฉีดสเปรย์ฆ่าเชื้อ",cat:1},
+     {t:"ถอดแผ่นฟิลเตอร์เครื่องฟอกอากาศทุกเครื่อง ดูดฝุ่นและขนแมวหนาๆ ออก"},
+     {t:"ถอดฟิลเตอร์แอร์ห้องนอนและห้องนั่งเล่นมาล้างน้ำเปล่า ตากให้แห้ง"},
+     {t:"ปัดหยากไย่ตามมุมเพดานสูง บันได และโคมไฟเพดานทั้งสองชั้น"},
+     {t:"เช็ดบานประตู หน้าต่าง และรางเลื่อนกระจกที่สะสมฝุ่นและขนสัตว์",s:2},
+     {t:"เช็ดฝุ่นบนหลังตู้เสื้อผ้า หลังตู้หนังสือ และจุดสูงที่เข้าถึงยาก",s:2},
+     {t:"ล้างแผงระบายความร้อนหลังตู้เย็น ยืดอายุเครื่องและลดฝุ่นอุดตัน"},
+     {t:"เช็ดแผงสวิตช์ไฟ ประตู และปลั๊กทั่วบ้านที่ดำจากคราบมือ",s:2},
+     {t:"ขัดพื้นล้างคราบตะไคร่และดินตรงระเบียงชั้นสองและหน้าบ้าน"},
+     {t:"เทน้ำยาทำความสะอาดท่อระบายน้ำ ป้องกันกลิ่นย้อนและแมลงสาบ",s:2}]}
+  ]},
+
+ {id:"zones",tab:"ตามโซน",emoji:"🧹",title:"ทำความสะอาดตามโซน",reset:"monthly",
+  note:"งานตามโซนหมุนเวียนรายเดือน · รีเซ็ตทุกต้นเดือน · แต้มยังสะสมไว้",
+  sections:[
+   {id:"kitchen",emoji:"🍳",title:"โซนห้องครัว",sub:"",dsize:2,items:[
+     {t:"เช็ดคราบน้ำมันบนผนังเตาแก๊ส"},{t:"ทำความสะอาดตะแกรงดักกลิ่นเครื่องดูดควัน"},
+     {t:"เช็ดทำความสะอาดด้านในไมโครเวฟ"},{t:"เคลียร์อาหารหมดอายุออกจากตู้เย็น",s:1},
+     {t:"เช็ดชั้นวางของในตู้กับข้าว",s:1},{t:"ล้างขวดเครื่องปรุงที่เหนียวเหนอะหนะ"},
+     {t:"ถูพื้นครัวด้วยน้ำยาขจัดคราบมัน 2 รอบ",s:3},{t:"ล้างถังขยะห้องครัวและเปลี่ยนถุงใหม่"},
+     {t:"เช็ดหน้าบานตู้ครัวทุกบาน",s:1},{t:"ทำความสะอาดซิงก์และตะแกรงดักเศษอาหาร"}]},
+   {id:"living",emoji:"🛋",title:"โซนห้องนั่งเล่น",sub:"",dsize:2,items:[
+     {t:"ดูดฝุ่นซอกเบาะโซฟาที่ขนแมวชอบสะสม",cat:1},{t:"เช็ดฝุ่นหน้าจอทีวีและหน้าปัดเครื่องเสียง",s:1},
+     {t:"จัดชั้นวางหนังสือและของโชว์"},{t:"เช็ดโต๊ะกลางโซฟา คราบน้ำคราบนม",s:1},
+     {t:"ซักผ้าคลุมโซฟาหรือเบาะรองนั่ง"},{t:"ปัดฝุ่นต้นไม้ปลอม / ต้นไม้ฟอกอากาศ",s:1},
+     {t:"เช็ดฝุ่นพัดลมเพดานหรือพัดลมไอเย็น"},{t:"ดูดฝุ่นพรมผืนใหญ่หน้าทีวีให้ละเอียด",s:3},
+     {t:"เช็ดคราบรอยเท้าแมวขอบหน้าต่างกระจก",cat:1,s:1},{t:"จัดสายไฟหลังทีวีไม่ให้รกรุงรัง",s:1}]},
+   {id:"working",emoji:"💻",title:"โซนมุมทำงาน",sub:"",dsize:1,items:[
+     {t:"เช็ดทำความสะอาดโต๊ะทำงานและผิวไม้"},{t:"ปัดฝุ่นและเช็ดคีย์บอร์ด เมาส์ หน้าจอคอม"},
+     {t:"จัดเอกสารและกองหนังสือใช้งาน"},{t:"จัดและซ่อนสายไฟเข้ากล่องกันแมวกัด",cat:1,s:2},
+     {t:"เช็ดฝุ่นเก้าอี้ทำงาน ล้อเลื่อน และพนักพิง"},{t:"ทำความสะอาดโคมไฟตั้งโต๊ะทำงาน"},
+     {t:"เคลียร์ลิ้นชักโต๊ะ จัดของเป็นหมวดหมู่",s:2},{t:"เช็ดคราบรอยมือบนปากกาและอุปกรณ์"},
+     {t:"ดูดฝุ่นใต้โต๊ะคอมพิวเตอร์และหลังเคส",s:2},{t:"ทิ้งเอกสารและกระดาษโน้ตที่ไม่ใช้แล้ว"}]},
+   {id:"laundry",emoji:"👕",title:"โซนพื้นที่ซักล้าง",sub:"",dsize:2,items:[
+     {t:"เช็ดคราบน้ำยาซักผ้าที่หกเลอะเครื่อง",s:1},{t:"ล้างช่องใส่ผงซักฟอกและน้ำยาปรับผ้านุ่ม"},
+     {t:"ล้างแผ่นกรองใยผ้าดักขนแมวในเครื่อง",cat:1},{t:"เช็ดขอบยางประตูเครื่องซักผ้าที่ฝังคราบ"},
+     {t:"จัดขวดน้ำยาและแกลลอนซักผ้า",s:1},{t:"กวาดและถูเคลียร์ฝุ่นรอบเครื่อง"},
+     {t:"ทำความสะอาดตะกร้าผ้าและตะกร้าแยกผ้า"},{t:"เช็ดคราบฝุ่นบนเครื่องอบผ้า / ราวตากผ้า",s:1},
+     {t:"ตรวจท่อน้ำทิ้งเครื่องซักผ้าไม่ให้อุดตัน"},{t:"เช็ดทำความสะอาดเตารีดและโต๊ะรีดผ้า"}]},
+   {id:"entrance",emoji:"🚪",title:"โซนทางเข้าบ้าน",sub:"",dsize:1,items:[
+     {t:"จัดชั้นวางรองเท้า คัดคู่ที่ไม่ใส่ไปเก็บ",s:2},{t:"เช็ดฝุ่นและคราบดินบนตู้ใส่รองเท้า"},
+     {t:"สะบัดพรมเช็ดเท้าดักฝุ่นประตูด้านนอก"},{t:"เช็ดมือจับประตู กลอน และกริ่งหน้าบ้าน"},
+     {t:"กวาดใบไม้แห้งและเศษดินบริเวณเฉลียง",s:2},{t:"เช็ดคราบฝุ่นบนร่มและที่วางร่ม"},
+     {t:"ทำความสะอาดโคมไฟที่หน้าประตูบ้าน"},{t:"เช็ดป้ายชื่อบ้านและเลขที่บ้านให้สะอาด"},
+     {t:"ถูพื้นโถงทางเข้าบ้านดักฝุ่นภายนอก",s:2},{t:"จัดชั้นวางกุญแจและของตกแต่งตรงทางเข้า"}]},
+   {id:"storage",emoji:"📦",title:"โซนพื้นที่เก็บของ",sub:"",dsize:2,items:[
+     {t:"จัดสิ่งของลงกล่องพลาสติกแยกหมวดหมู่",s:3},{t:"เขียนป้ายลาเบลติดหน้ากล่องให้ชัด",s:1},
+     {t:"คัดของที่ไม่ใช้แล้วไปบริจาคหรือทิ้ง"},{t:"เช็ดฝุ่นบนชั้นเหล็ก / ชั้นวางของทุกชั้น"},
+     {t:"กวาดถูพื้นเคลียร์ทางเดินห้องเก็บของ",s:3},{t:"เช็ดกล่องเครื่องมือช่างและอุปกรณ์ซ่อมบ้าน"},
+     {t:"ตรวจคราบความชื้นและปลวกตามมุมห้อง",s:1},{t:"จัดกระเป๋าเดินทางและถุงกอล์ฟ"},
+     {t:"เช็ดฝุ่นพัสดุและกล่องสินค้าเก่าที่ยังเก็บ"},{t:"ฉีดสเปรย์ไล่แมลงและวางก้อนดับกลิ่นอับ",s:1}]}
+  ]}
+];
+
+/* ---------------- Keys / storage ---------------- */
+function d2(n){return String(n).padStart(2,'0');}
+function dateKey(){const d=new Date();return `${d.getFullYear()}-${d2(d.getMonth()+1)}-${d2(d.getDate())}`;}
+function monthKey(){const d=new Date();return `${d.getFullYear()}-${d2(d.getMonth()+1)}`;}
+function weekKey(){const d=new Date();const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);
+  const ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));const wk=Math.ceil((((t-ys)/86400000)+1)/7);
+  return `${t.getUTCFullYear()}-W${d2(wk)}`;}
+function periodKey(reset){return reset==='daily'?dateKey():reset==='weekly'?weekKey():monthKey();}
+
+const state={}, mem={};
+let hasCat=true, wallet={points:0}, redemptions=[];
+let rooms={bedrooms:[{id:"b1",name:"ห้องนอนใหญ่"}],
+           bathrooms:[{id:"w1",name:"ห้องน้ำชั้นล่าง"},{id:"w2",name:"ห้องน้ำชั้นบน"}],
+           nextId:3};
+VIEWS.forEach(v=>state[v.id]={});
+const byId={};VIEWS.forEach(v=>byId[v.id]=v);
+
+/* ---- Room checklist templates ---- */
+const BED_TPL=[
+  {t:"ดูดฝุ่นใต้เตียงนอน (แหล่งรวมไรฝุ่น)",s:3},{t:"ปัดฝุ่นโต๊ะเครื่องแป้งและหน้ากระจก"},
+  {t:"จัดตู้เสื้อผ้าและโละชุดที่ไม่ใช้"},{t:"เช็ดฝุ่นบนหัวเตียงและโต๊ะข้างเตียง",s:1},
+  {t:"ดูดฝุ่นผ้าม่านและขอบหน้าต่างห้องนอน"},{t:"เช็ดตัวเครื่องปรับอากาศด้านนอก"},
+  {t:"ถูพื้นห้องนอนด้วยน้ำยาหอมระเหย"},{t:"จัดโต๊ะวางของและเครื่องประดับ",s:1},
+  {t:"เปลี่ยนถุงขยะจิ๋วข้างเตียงนอน",s:1},{t:"ตรวจฝุ่นบนพัดลมตั้งพื้นในห้องนอน",s:1}];
+const BATH_TPL=[
+  {t:"ขัดคราบสบู่บนกระจกกั้นอาบน้ำ"},{t:"ล้างขัดคราบเหลืองใต้ขวดแชมพู"},
+  {t:"ขัดร่องกระเบื้องห้องน้ำที่ขึ้นราดำ",s:3},{t:"เช็ดสายฉีดชำระและแกนทิชชู่",s:1},
+  {t:"ขัดล้างพัดลมระบายอากาศในห้องน้ำ"},{t:"เก็บเศษผมและขนแมวออกจากรูท่อ",cat:1},
+  {t:"เช็ดทำความสะอาดชั้นวางของในห้องน้ำ",s:1},{t:"ฉีดน้ำยาฆ่าเชื้อบนฝารองนั่งสุขภัณฑ์",s:1},
+  {t:"ล้างพรมยางกันลื่นในห้องน้ำ"},{t:"เช็ดขอบบานประตูห้องน้ำด้านล่าง",s:1}];
+
+const ZONES_FIXED=byId.zones.sections.slice();      // kitchen, living, working, laundry, entrance, storage
+const DEEP_STATIC=byId.weekly.sections.find(s=>s.id==='deep').items.slice();
+
+function applyRooms(){
+  // Zones: kitchen first, then each bathroom & bedroom as its own section, then the rest
+  const bathSecs=rooms.bathrooms.map(r=>({id:"bath_"+r.id,emoji:"🚿",title:r.name,sub:"โซนห้องน้ำ",dsize:2,
+    items:BATH_TPL.map(it=>({...it}))}));
+  const bedSecs=rooms.bedrooms.map(r=>({id:"bed_"+r.id,emoji:"🛏",title:r.name,sub:"โซนห้องนอน · เขตปลอดแมว",dsize:2,
+    items:BED_TPL.map(it=>({...it}))}));
+  byId.zones.sections=[ZONES_FIXED[0],...bathSecs,...bedSecs,...ZONES_FIXED.slice(1)];
+  // Weekly deep clean: add sink & toilet task per named bathroom (stable keys per room id)
+  const deep=byId.weekly.sections.find(s=>s.id==='deep');
+  deep.items=DEEP_STATIC.concat(rooms.bathrooms.flatMap(r=>[
+    {t:`ล้างขัดอ่างล้างหน้า · ${r.name}`,k:"sink_"+r.id},
+    {t:`ขัดโถสุขภัณฑ์คราบหินปูน · ${r.name}`,k:"toilet_"+r.id}]));
+}
+
+function itemSize(it,sec){return it.s||sec.dsize||1;}
+function itemPts(it,sec){return POINTS[itemSize(it,sec)];}
+function visible(sec){return sec.items.map((it,i)=>({it,i:(it.k!==undefined?it.k:i)})).filter(o=>hasCat||!o.it.cat);}
+
+async function getJSON(key,fb){try{const r=await window.storage.get(key,false);if(r&&r.value)return JSON.parse(r.value);}catch(e){if(key in mem)return mem[key];}return fb;}
+async function setJSON(key,val){mem[key]=val;try{await window.storage.set(key,JSON.stringify(val),false);}catch(e){}}
+
+function storeKey(v){return `clean:${v.id}:${periodKey(v.reset)}`;}
+async function loadState(v){return await getJSON(storeKey(v),{});}
+async function saveState(v){await setJSON(storeKey(v),state[v.id]);}
+async function saveWallet(){await setJSON('clean:wallet',wallet);}
+async function saveRedemptions(){await setJSON('clean:redemptions',redemptions);}
+
+/* ---------------- Render checklist ---------------- */
+const CHECK='<svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>';
+let currentView='daily';
+function itemId(vid,sid,i){return `${vid}.${sid}.${i}`;}
+
+function buildTabs(){
+  const bar=document.getElementById('tabs');bar.innerHTML='';
+  VIEWS.forEach((v,idx)=>{
+    let tot=0;v.sections.forEach(s=>tot+=visible(s).length);
+    const b=document.createElement('button');
+    b.className='tab';b.id='tab-'+v.id;b.setAttribute('role','tab');b.setAttribute('aria-selected',idx===0);
+    b.innerHTML=`${v.emoji} ${v.tab} <span class="n" id="n-${v.id}">0/${tot}</span>`;
+    b.addEventListener('click',()=>switchView(v.id));bar.appendChild(b);
+  });
+  const sb=document.createElement('button');
+  sb.className='tab shoptab';sb.id='tab-shop';sb.setAttribute('role','tab');sb.setAttribute('aria-selected','false');
+  sb.innerHTML='🎁 แลกขนม';
+  sb.addEventListener('click',()=>switchView('shop'));bar.appendChild(sb);
+}
+
+function buildView(v){
+  let root=document.getElementById('view-'+v.id);
+  if(!root){root=document.createElement('section');root.className='view';root.id='view-'+v.id;
+    root.setAttribute('role','tabpanel');document.getElementById('views').appendChild(root);}
+  root.innerHTML='';
+  v.sections.forEach(sec=>{
+    const card=document.createElement('div');card.className='section';
+    card.innerHTML=`<div class="sec-head"><div class="sec-emoji">${sec.emoji}</div>
+        <div class="sec-title"><h2>${sec.title}</h2>${sec.sub?`<div class="sub">${sec.sub}</div>`:''}</div>
+        <div class="sec-count" id="cnt-${v.id}-${sec.id}"></div></div>
+      <div class="bar"><i id="bar-${v.id}-${sec.id}"></i></div><ul id="list-${v.id}-${sec.id}"></ul>`;
+    root.appendChild(card);
+    const ul=card.querySelector('ul');
+    visible(sec).forEach(({it,i})=>{
+      const id=itemId(v.id,sec.id,i),done=!!state[v.id][id],p=itemPts(it,sec);
+      const li=document.createElement('li');const btn=document.createElement('button');
+      btn.className='item'+(done?' checked':'');btn.setAttribute('aria-pressed',done);
+      btn.innerHTML=`<span class="box">${CHECK}</span><span class="txt">${it.t}${it.cat?'<span class="tag">🐾 แมว</span>':''}</span><span class="pts">+${p}</span>`;
+      btn.addEventListener('click',()=>toggle(v,id,btn,p));
+      li.appendChild(btn);ul.appendChild(li);
+    });
+  });
+  refresh(v);
+}
+
+function toggle(v,id,btn,p){
+  const now=!state[v.id][id];
+  if(now){state[v.id][id]=true;wallet.points+=p;}
+  else{delete state[v.id][id];wallet.points=Math.max(0,wallet.points-p);}
+  btn.classList.toggle('checked',now);btn.setAttribute('aria-pressed',now);
+  saveState(v);saveWallet();refresh(v);updatePointsUI();
+}
+
+function refresh(v){
+  let vd=0,vt=0;
+  v.sections.forEach(sec=>{
+    const vis=visible(sec);let d=0;const tot=vis.length;
+    vis.forEach(({i})=>{if(state[v.id][itemId(v.id,sec.id,i)])d++;});
+    const c=document.getElementById(`cnt-${v.id}-${sec.id}`);if(c)c.textContent=`${d}/${tot}`;
+    const b=document.getElementById(`bar-${v.id}-${sec.id}`);if(b)b.style.width=(tot?d/tot*100:0)+'%';
+    vd+=d;vt+=tot;
+  });
+  const n=document.getElementById('n-'+v.id);if(n)n.textContent=`${vd}/${vt}`;
+  if(v.id===currentView)updateRing(vd,vt);
+}
+
+function updateRing(done,tot){
+  const pct=tot?Math.round(done/tot*100):0,C=201;
+  document.getElementById('ringFill').style.strokeDashoffset=C-(C*pct/100);
+  document.getElementById('ringPct').textContent=pct+'%';
+  document.getElementById('ring').classList.toggle('done',pct===100);
+  document.getElementById('celebrate').classList.toggle('show',pct===100);
+}
+
+/* ---------------- Shop ---------------- */
+function buildShop(){
+  let root=document.getElementById('view-shop');
+  if(!root){root=document.createElement('section');root.className='view';root.id='view-shop';
+    root.setAttribute('role','tabpanel');document.getElementById('views').appendChild(root);}
+  renderShop();
+}
+function renderShop(){
+  const root=document.getElementById('view-shop');if(!root)return;
+  const cards=SHOP.map((s,i)=>{
+    const ok=wallet.points>=s.p;
+    return `<div class="snack"><div class="se">${s.e}</div><div class="sn">${s.n}</div>
+      <div class="sp">⭐ ${s.p}</div>
+      <button class="redeem" data-i="${i}" ${ok?'':'disabled'}>${ok?'แลกเลย':'แต้มไม่พอ'}</button></div>`;
+  }).join('');
+  const hist=redemptions.length? redemptions.slice(0,12).map(r=>{
+    const d=new Date(r.ts).toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+    return `<div class="hrow"><span class="he">${r.emoji}</span><span class="hn">${r.name}</span><span class="hd">${d}</span><span class="hp">-${r.price}</span></div>`;
+  }).join('') : `<div class="empty">ยังไม่มีประวัติการแลก — ทำงานบ้านสะสมแต้มแล้วมาแลกกันเลย!</div>`;
+  root.innerHTML=`
+    <div class="balance-card">
+      <div class="lab">แต้มคงเหลือ</div>
+      <div class="big">${wallet.points}<small>แต้ม</small></div>
+      <div class="sub">แลกไปแล้ว ${redemptions.length} ครั้ง · งานเล็ก +2 · กลาง +5 · ใหญ่ +10</div>
+    </div>
+    <div class="shop-title">🍭 เลือกขนมที่อยากแลก</div>
+    <div class="shop-grid" id="shopGrid">${cards}</div>
+    <div class="shop-title">🧾 ประวัติการแลก</div>
+    <div class="history">${hist}</div>`;
+  root.querySelectorAll('.redeem').forEach(b=>b.addEventListener('click',()=>redeem(+b.dataset.i)));
+}
+function redeem(i){
+  const s=SHOP[i];if(wallet.points<s.p){toast('แต้มยังไม่พอนะ');return;}
+  if(!confirm(`แลก "${s.n}" ใช้ ${s.p} แต้ม?`))return;
+  wallet.points-=s.p;
+  redemptions.unshift({name:s.n,price:s.p,emoji:s.e,ts:Date.now()});
+  saveWallet();saveRedemptions();renderShop();updatePointsUI();
+  toast(`🎉 แลก ${s.n} สำเร็จ!`);
+}
+
+/* ---------------- UI helpers ---------------- */
+function updatePointsUI(){
+  document.getElementById('pillPts').textContent=wallet.points;
+  if(currentView==='shop')renderShop();
+}
+let toastTimer;
+function toast(msg){
+  const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+function switchView(id){
+  currentView=id;
+  VIEWS.forEach(x=>{document.getElementById('view-'+x.id).classList.remove('active');
+    document.getElementById('tab-'+x.id).setAttribute('aria-selected','false');});
+  document.getElementById('view-shop').classList.remove('active');
+  document.getElementById('tab-shop').setAttribute('aria-selected','false');
+
+  const shop=id==='shop';
+  document.getElementById('ring').style.display=shop?'none':'block';
+  document.getElementById('foot').style.display=shop?'none':'flex';
+  document.getElementById('celebrate').classList.remove('show');
+
+  if(shop){
+    document.getElementById('tab-shop').setAttribute('aria-selected','true');
+    document.getElementById('view-shop').classList.add('active');
+    document.getElementById('headTitle').textContent='ร้านแลกขนม';
+    document.getElementById('note').textContent='สะสมแต้มจากงานบ้าน แล้วแลกขนมโปรดเป็นรางวัลให้ตัวเอง';
+    renderShop();
+  }else{
+    const v=byId[id];
+    document.getElementById('tab-'+id).setAttribute('aria-selected','true');
+    document.getElementById('view-'+id).classList.add('active');
+    document.getElementById('headTitle').textContent=v.title;
+    document.getElementById('note').textContent=v.note;
+    refresh(v);
+  }
+  updatePointsUI();
+}
+
+document.getElementById('resetBtn').addEventListener('click',async()=>{
+  if(currentView==='shop')return;
+  const v=byId[currentView];
+  if(!confirm(`ล้างเครื่องหมายของ "${v.title}" ทั้งหมด?`))return;
+  v.sections.forEach(sec=>visible(sec).forEach(({it,i})=>{
+    const id=itemId(v.id,sec.id,i);
+    if(state[v.id][id])wallet.points=Math.max(0,wallet.points-itemPts(it,sec));
+  }));
+  state[v.id]={};await saveState(v);await saveWallet();buildView(v);updatePointsUI();
+});
+document.getElementById('pointsPill').addEventListener('click',()=>switchView('shop'));
+
+/* ---------------- Home / setup ---------------- */
+function setModeChip(){document.getElementById('modeChip').innerHTML=hasCat?'🐾 มีแมว · ตั้งค่า':'🏠 ไม่มีแมว · ตั้งค่า';}
+function roomRow(type,r){
+  const div=document.createElement('div');div.className='room-row';
+  div.innerHTML=`<input type="text" maxlength="30" value="${r.name.replace(/"/g,'&quot;')}"
+      placeholder="${type==='bed'?'เช่น ห้องนอนวิไล':'เช่น ห้องน้ำชั้นบน'}" data-id="${r.id}">
+    <button class="room-del" title="ลบห้อง">✕</button>`;
+  div.querySelector('.room-del').addEventListener('click',()=>{
+    const list=type==='bed'?rooms.bedrooms:rooms.bathrooms;
+    if(list.length<=1){toast('ต้องมีอย่างน้อย 1 ห้อง');return;}
+    syncRoomInputs();
+    const idx=list.findIndex(x=>x.id===r.id);if(idx>-1)list.splice(idx,1);
+    renderRoomLists();
+  });
+  return div;
+}
+function renderRoomLists(){
+  const bl=document.getElementById('bedList'),wl=document.getElementById('bathList');
+  bl.innerHTML='';wl.innerHTML='';
+  rooms.bedrooms.forEach(r=>bl.appendChild(roomRow('bed',r)));
+  rooms.bathrooms.forEach(r=>wl.appendChild(roomRow('bath',r)));
+}
+function syncRoomInputs(){
+  document.querySelectorAll('#bedList input').forEach(inp=>{
+    const r=rooms.bedrooms.find(x=>x.id===inp.dataset.id);if(r)r.name=inp.value.trim();});
+  document.querySelectorAll('#bathList input').forEach(inp=>{
+    const r=rooms.bathrooms.find(x=>x.id===inp.dataset.id);if(r)r.name=inp.value.trim();});
+}
+document.getElementById('addBed').addEventListener('click',()=>{
+  if(rooms.bedrooms.length>=8){toast('เพิ่มได้สูงสุด 8 ห้อง');return;}
+  syncRoomInputs();rooms.bedrooms.push({id:'b'+(rooms.nextId++),name:''});renderRoomLists();
+  const inps=document.querySelectorAll('#bedList input');inps[inps.length-1].focus();
+});
+document.getElementById('addBath').addEventListener('click',()=>{
+  if(rooms.bathrooms.length>=8){toast('เพิ่มได้สูงสุด 8 ห้อง');return;}
+  syncRoomInputs();rooms.bathrooms.push({id:'w'+(rooms.nextId++),name:''});renderRoomLists();
+  const inps=document.querySelectorAll('#bathList input');inps[inps.length-1].focus();
+});
+
+function showStep(n){
+  document.getElementById('step1').style.display=n===1?'block':'none';
+  document.getElementById('step2').style.display=n===2?'block':'none';
+  if(n===2)renderRoomLists();
+}
+async function saveProfile(){await setJSON('clean:profile',{hasCat,rooms});}
+
+function enterApp(){
+  applyRooms();
+  document.getElementById('home').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('appEyebrow').textContent=
+    (hasCat?'บ้านมีแมว':'บ้านไม่มีแมว')+` · นอน ${rooms.bedrooms.length} · น้ำ ${rooms.bathrooms.length}`;
+  setModeChip();buildTabs();
+  document.getElementById('views').innerHTML='';
+  VIEWS.forEach(v=>buildView(v));buildShop();
+  switchView(currentView&&currentView!=='shop'?currentView:'daily');
+  window.scrollTo(0,0);
+}
+function showHome(step){
+  document.getElementById('app').style.display='none';
+  document.getElementById('home').style.display='flex';
+  showStep(step||1);window.scrollTo(0,0);
+}
+document.getElementById('choice-cat').addEventListener('click',()=>{hasCat=true;showStep(2);});
+document.getElementById('choice-nocat').addEventListener('click',()=>{hasCat=false;showStep(2);});
+document.getElementById('backTo1').addEventListener('click',()=>{syncRoomInputs();showStep(1);});
+document.getElementById('startBtn').addEventListener('click',async()=>{
+  syncRoomInputs();
+  rooms.bedrooms.forEach((r,i)=>{if(!r.name)r.name='ห้องนอน '+(i+1);});
+  rooms.bathrooms.forEach((r,i)=>{if(!r.name)r.name='ห้องน้ำ '+(i+1);});
+  await saveProfile();enterApp();
+});
+document.getElementById('modeChip').addEventListener('click',()=>showHome(1));
+
+/* ---------------- Init ---------------- */
+(async function(){
+  const d=new Date();
+  document.getElementById('headDate').textContent=d.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
+  for(const v of VIEWS){state[v.id]=await loadState(v);}
+  wallet=await getJSON('clean:wallet',{points:0});
+  redemptions=await getJSON('clean:redemptions',[]);
+  const prof=await getJSON('clean:profile',null);
+  if(prof===null){showHome(1);}
+  else{
+    hasCat=!!prof.hasCat;
+    if(prof.rooms&&prof.rooms.bedrooms&&prof.rooms.bathrooms)rooms=prof.rooms;
+    enterApp();
+  }
+})();
+</script>
+</body>
+</html>
